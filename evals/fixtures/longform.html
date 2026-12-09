@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Acme Annual Report 2026</title>
+<meta name="description" content="Fixture: inner scroller, sticky header, fixed widget, lazy sections, late data.">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; font: 16px -apple-system, sans-serif; background: #ffffff; }
+  #app { height: 100vh; overflow-y: auto; }                    /* the page scrolls HERE, not the window */
+  header { position: sticky; top: 0; height: 64px; background: #d00000; color: #fff; display: flex; align-items: center; padding: 0 24px; font-weight: 700; z-index: 5; }
+  #chat { position: fixed; right: 24px; bottom: 24px; width: 72px; height: 72px; border-radius: 36px; background: #ff8c00; z-index: 9; }
+  section { height: 600px; display: flex; align-items: center; justify-content: center; font-size: 48px; font-weight: 800; color: #fff; }
+  section.pending { background: #cccccc !important; color: #999; }
+  #late { height: 120px; background: #0b3d91; color: #fff; display: flex; align-items: center; padding-left: 24px; font-size: 28px; }
+</style></head>
+<body>
+<div id="app">
+  <header>ACME ANNUAL REPORT 2026 · sticky header</header>
+  <main id="main"></main>
+  <footer style="height:200px;background:#111;color:#fff;display:flex;align-items:center;justify-content:center">END OF REPORT</footer>
+</div>
+<div id="chat" aria-label="chat"></div>
+<script>
+  const main = document.getElementById('main');
+  const N = 30;
+  for (let i = 1; i <= N; i++) {
+    const s = document.createElement('section');
+    s.className = 'pending'; s.id = 's' + i; s.dataset.hue = String(60 + (i - 1) * 9);   // hues 60..321, never red/orange
+    s.textContent = 'Loading…';
+    main.appendChild(s);
+  }
+  // lazy: a section gets its colour and label only once it has been on screen
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    const s = e.target; s.classList.remove('pending');
+    s.style.background = `hsl(${s.dataset.hue}, 70%, 45%)`; s.textContent = 'SECTION ' + s.id.slice(1);
+    io.unobserve(s);
+  }), { root: document.getElementById('app') });
+  document.querySelectorAll('section').forEach((s) => io.observe(s));
+  // late data: arrives 1.5 s after load
+  setTimeout(() => { const d = document.createElement('div'); d.id = 'late'; d.textContent = 'Q4 RESULTS LOADED: revenue 12.4M'; main.prepend(d); }, 1500);
+</script>
+</body></html>

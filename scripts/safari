@@ -1,0 +1,8 @@
+#!/bin/bash
+# Wrapper for safari.js: prints its JSON, exits 1 when the result is {"ok": false, ...}.
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+out="$(osascript -l JavaScript "$DIR/safari.js" "$@" 2>&1)"; rc=$?
+printf '%s\n' "$out"
+[[ $rc -ne 0 ]] && exit $rc
+[[ "$out" =~ ^\{[[:space:]]*\"ok\":[[:space:]]*false ]] && exit 1
+exit 0

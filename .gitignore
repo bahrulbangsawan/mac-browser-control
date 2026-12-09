@@ -1,0 +1,6 @@
+.DS_Store
+__pycache__/
+*.pyc
+# eval runs and captures stay local (they can hold page content and HAR files)
+*-workspace/
+*.har

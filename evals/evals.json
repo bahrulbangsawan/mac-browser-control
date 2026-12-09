@@ -1,0 +1,37 @@
+{
+  "skill_name": "mac-browser-control",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "can you take a full page screenshot of https://news.ycombinator.com in my safari? the whole page not just what's visible, and save it somewhere I can open",
+      "expected_output": "Setup checked; a stitched PNG of the entire HN front page (top bar to footer search box) at an absolute path; agent viewed the image to confirm; own window used and closed.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Open https://en.wikipedia.org/wiki/List_of_largest_cities in Safari and pull the main cities table into a CSV for me (city, country, population). Also tell me what the page title and canonical URL are.",
+      "expected_output": "CSV file with city, country, population columns from the page's table; page title and canonical URL reported; extraction done in Safari via the skill's extract tables mode.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "I want to know which API endpoint Wikipedia's search box calls when you type in it. Use my Safari to figure it out, show me the request and a sample response, and if possible make it a reusable operation with api-anything.",
+      "expected_output": "Identifies /w/rest.php/v1/search/title (q, limit) via net-hook + typing + net-dump; shows request and sample JSON; checks api-anything catalog for wikipedia first; exports HAR and/or explains api-anything add/learn usage.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "Open the annual report at file://<repo>/evals/fixtures/longform.html in Safari and give me a single full-length screenshot of the whole thing, top to bottom, so I can send it to my boss. PNG please.",
+      "expected_output": "One stitched PNG containing all 30 coloured sections in order, the late-loaded Q4 banner, the sticky red header once, the orange chat bubble at most once, no grey 'Loading' placeholders, and the footer.",
+      "files": [
+        "evals/fixtures/longform.html"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Figure out what packagist.org's search box calls behind the scenes when you type a package name, using my Safari. Show me the request and a trimmed sample response, and turn it into a reusable api-anything operation I can call with a search term. Verify it works with a different term.",
+      "expected_output": "Identifies the Algolia POST /1/indexes/*/queries call (app id, public search-only key, JSON body with query), shows a trimmed response, creates an api-anything op from a Safari capture in the sandbox and verifies it with a second term; ideally notes packagist's official search.json API.",
+      "files": []
+    }
+  ]
+}
