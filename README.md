@@ -19,6 +19,8 @@ your logins and your browser fingerprint.
 ## Contents
 
 - [Why Safari + Apple Events](#why-safari--apple-events)
+- [Safari's Developer settings, explained](#safaris-developer-settings-explained)
+- [Anti-bot detection](#anti-bot-detection)
 - [Features](#features)
 - [Requirements](#requirements)
 - [Install](#install)
@@ -50,6 +52,61 @@ page (`do JavaScript`). The browser doing the work is your own Safari, so:
 
 If a site has an official API, use that. This skill is for sites without one, for pages behind your
 login, and for finding out which endpoints a page uses so they can be called directly.
+
+## Safari's Developer settings, explained
+
+Safari → Settings → **Developer** has several switches. This skill needs **only one** of them:
+**Allow JavaScript from Apple Events**. Leave the others off unless you need them for something else.
+
+| Setting | What it does | Needed here? |
+|---|---|---|
+| **Allow remote automation and external agents** | Lets Safari be driven through **WebDriver** (`safaridriver`: Selenium, test runners) and, since Safari 27, lets AI agents such as Claude Code, Cursor or Codex connect to [Safari's built-in MCP server](https://developer.apple.com/documentation/safari-developer-tools/connecting-an-ai-agent-to-safari.md). These run in a separate automation session that has none of your cookies or logins, in a window marked as automated. Older versions call it *Allow remote automation*. | No |
+| **Allow JavaScript from Smart Search field** | Runs `javascript:` code typed into the address bar. It makes it easier to be tricked into pasting harmful code. | No |
+| **Allow JavaScript from Apple Events** | Lets apps you've given Automation access (Terminal, your editor, `osascript`) run JavaScript in Safari tabs with `do JavaScript`. **This skill is built on it.** | **Yes** |
+| Disable site-specific quirks | Turns off Safari's built-in fixes for popular sites, so developers can see how their site renders without them. | No |
+| Disable local file restrictions | Lets `file://` pages read other local files. Risky if you open HTML files from untrusted sources. | No |
+| Disable cross-origin restrictions | Turns off CORS and the same-origin policy, so any site could read other sites' data with your logins. **Dangerous:** use it only briefly while debugging. | No (cross-origin calls are made from a tab on the API's own origin instead) |
+| Intelligent Tracking Prevention debug mode | Speeds up and logs ITP classification, for testing third-party cookie and tracker behaviour. | No |
+| Private Click Measurement debug mode | Tests Apple's ad-attribution API without its real delays. | No |
+| Allow unsigned extensions / Add Temporary Extension… | Loads your own Safari web extensions while you develop them. | No |
+
+### Safari's MCP server or this skill?
+
+Both let an AI agent use Safari, in different ways:
+
+| | Safari MCP / WebDriver ("remote automation and external agents") | This skill ("JavaScript from Apple Events") |
+|---|---|---|
+| How the agent connects | WebDriver protocol, or Safari's built-in MCP server | `osascript` / JXA sends Apple Events to Safari |
+| Session | Separate automation session, no cookies or logins, window marked as automated | **Your own Safari**, with your cookies, logins and history |
+| Best for | Testing a web app you are building | Pages behind your login, full-page screenshots, tables to CSV, finding endpoints for api-anything |
+
+Turning on one doesn't require the other.
+
+## Anti-bot detection
+
+The two ways of automating Safari look very different to a website, but neither is undetectable.
+
+| Signal | WebDriver / Safari MCP | Apple Events (this skill) |
+|---|---|---|
+| `navigator.webdriver === true`, the most basic check bot-protection services (Cloudflare, Akamai, DataDome and others) make | **Yes** | No |
+| Cookies, history, logins | None (fresh session) | Your real ones |
+| Window | Marked as automated | An ordinary window |
+| Likelihood of being blocked on strict sites | **High** | Low, but not zero |
+
+Safari's MCP server is controlled by the same switch as WebDriver. We assume it gives off similar signals, but we haven't tested it.
+
+Why Apple Events can still be noticed:
+
+- **Synthetic input.** Clicks and key presses made in JavaScript have `isTrusted === false`, and some sites ignore or flag them.
+- **Behaviour.** Loading pages back-to-back at machine speed, with no natural scrolling or mouse movement.
+- **Volume.** Too many requests in a short time trigger rate limits (HTTP 429) or blocks (HTTP 403).
+- **IP and account reputation.** These apply whatever tool you use.
+- **Injected code.** `net-hook` wraps `fetch` and `XMLHttpRequest`. A very careful site can detect the wrapping, though this is rare.
+
+**This skill does not try to get around bot protection.** When a CAPTCHA, login wall, 2FA prompt or
+block page appears, the agent stops and hands over to you. It also works at a human pace, and on a
+429 or 403 it waits for `Retry-After` and slows down instead of retrying in a loop. Use it for your own
+accounts and public pages at a normal volume, not for mass scraping, and respect each site's terms.
 
 ## Features
 
